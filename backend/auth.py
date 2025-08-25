@@ -76,6 +76,11 @@ async def get_current_user(
     if user_data is None:
         raise credentials_exception
     
+    # Convert ObjectId to string for the User model
+    if "_id" in user_data:
+        user_data["id"] = str(user_data["_id"])
+        del user_data["_id"]
+    
     return User(**user_data)
 
 def create_default_ra_user():
