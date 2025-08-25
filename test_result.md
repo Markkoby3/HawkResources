@@ -261,9 +261,12 @@ metadata:
 
 test_plan:
   current_focus:
+    - "Initial Load & Layout"
     - "Authentication System"
-    - "Resource Management CRUD"
-    - "Database Initialization"
+    - "Search & Filter Functionality"
+    - "RA Resource Management"
+    - "Resource Card Functionality"
+    - "Mobile Responsiveness"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
