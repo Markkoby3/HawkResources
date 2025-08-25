@@ -95,7 +95,7 @@ async def create_resource(
     resource_data.update({
         "createdAt": datetime.utcnow(),
         "updatedAt": datetime.utcnow(),
-        "createdBy": ObjectId(user.id)
+        "createdBy": ObjectId(user.id) if user.id else None
     })
     
     result = await db.resources.insert_one(resource_data)
