@@ -2,9 +2,9 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Phone, MapPin, AlertCircle } from 'lucide-react';
+import { Phone, MapPin, AlertCircle, Edit, Trash2 } from 'lucide-react';
 
-const ResourceCard = ({ resource, onEdit, isRA }) => {
+const ResourceCard = ({ resource, onEdit, onDelete, isRA }) => {
   const handleCall = () => {
     window.location.href = `tel:${resource.phone}`;
   };
@@ -37,14 +37,24 @@ const ResourceCard = ({ resource, onEdit, isRA }) => {
             </Badge>
           </div>
           {isRA && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => onEdit(resource)}
-              className="ml-2"
-            >
-              Edit
-            </Button>
+            <div className="flex gap-1 ml-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => onEdit(resource)}
+                className="p-2"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => onDelete(resource)}
+                className="p-2 text-red-600 hover:text-red-700"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           )}
         </div>
       </CardHeader>

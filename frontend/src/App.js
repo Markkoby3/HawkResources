@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { mockResources, mockCategories, mockUser } from './data/mock';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { useResources } from './hooks/useResources';
 import ResourceCard from './components/ResourceCard';
 import SearchFilter from './components/SearchFilter';
 import AddResourceModal from './components/AddResourceModal';
+import EditResourceModal from './components/EditResourceModal';
 import { Button } from './components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
 import { Input } from './components/ui/input';
@@ -20,26 +22,34 @@ import {
   Phone, 
   MapPin,
   Users,
-  BookOpen
+  BookOpen,
+  Loader2
 } from 'lucide-react';
 
-const LoginModal = ({ isOpen, onClose, onLogin }) => {
+const LoginModal = ({ isOpen, onClose }) => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
   const { toast } = useToast();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (credentials.username === 'ra' && credentials.password === 'admin123') {
-      onLogin();
+    setLoading(true);
+    
+    const result = await login(credentials.username, credentials.password);
+    setLoading(false);
+    
+    if (result.success) {
       onClose();
       toast({
         title: "Success",
         description: "Successfully logged in as RA",
       });
+      setCredentials({ username: '', password: '' });
     } else {
       toast({
         title: "Error", 
-        description: "Invalid credentials",
+        description: result.message,
         variant: "destructive"
       });
     }
@@ -63,6 +73,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                 value={credentials.username}
                 onChange={(e) => setCredentials({...credentials, username: e.target.value})}
                 placeholder="Enter RA username"
+                disabled={loading}
               />
             </div>
             <div>
@@ -73,17 +84,35 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                 value={credentials.password}
                 onChange={(e) => setCredentials({...credentials, password: e.target.value})}
                 placeholder="Enter password"
+                disabled={loading}
               />
             </div>
             <div className="text-xs text-gray-500 mb-4">
               Demo: username "ra", password "admin123"
             </div>
             <div className="flex gap-3">
-              <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={onClose} 
+                className="flex-1"
+                disabled={loading}
+              >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
-                Login
+              <Button 
+                type="submit" 
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Logging in...
+                  </>
+                ) : (
+                  'Login'
+                )}
               </Button>
             </div>
           </form>
@@ -94,12 +123,22 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
 };
 
 const Home = () => {
-  const [resources, setResources] = useState(mockResources);
-  const [filteredResources, setFilteredResources] = useState(mockResources);
+  const { user, isAuthenticated, logout } = useAuth();
+  const { 
+    resources, 
+    categories, 
+    loading, 
+    error, 
+    addResource, 
+    updateResource, 
+    deleteResource 
+  } = useResources();
+  
+  const [filteredResources, setFilteredResources] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [user, setUser] = useState(mockUser);
   const [showLogin, setShowLogin] = useState(false);
+  const [editingResource, setEditingResource] = useState(null);
   const { toast } = useToast();
 
   // Filter resources based on search and category
@@ -128,30 +167,84 @@ const Home = () => {
     setFilteredResources(filtered);
   }, [resources, searchTerm, selectedCategory]);
 
-  const handleLogin = () => {
-    setUser({ ...user, isAuthenticated: true });
-  };
-
   const handleLogout = () => {
-    setUser({ ...user, isAuthenticated: false });
+    logout();
     toast({
       title: "Logged out",
       description: "You have been logged out successfully",
     });
   };
 
-  const handleAddResource = (newResource) => {
-    setResources([...resources, newResource]);
+  const handleAddResource = async (newResource) => {
+    const result = await addResource(newResource);
+    if (result.success) {
+      toast({
+        title: "Success",
+        description: "Resource added successfully",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: result.message,
+        variant: "destructive"
+      });
+    }
   };
 
   const handleEditResource = (resource) => {
-    toast({
-      title: "Edit Feature",
-      description: "Edit functionality will be available in the full version",
-    });
+    setEditingResource(resource);
+  };
+
+  const handleUpdateResource = async (resourceId, updateData) => {
+    return await updateResource(resourceId, updateData);
+  };
+
+  const handleDeleteResource = async (resource) => {
+    if (window.confirm(`Are you sure you want to delete "${resource.name}"?`)) {
+      const result = await deleteResource(resource.id);
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: "Resource deleted successfully",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: result.message,
+          variant: "destructive"
+        });
+      }
+    }
   };
 
   const emergencyResources = resources.filter(r => r.isEmergency);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
+          <p className="text-gray-600">Loading HawkResource...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardContent className="p-6 text-center">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Connection Error</h3>
+            <p className="text-gray-600 mb-4">{error}</p>
+            <Button onClick={() => window.location.reload()}>
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -164,7 +257,7 @@ const Home = () => {
               <h1 className="text-xl font-bold">HawkResource</h1>
             </div>
             <div className="flex items-center gap-2">
-              {user.isAuthenticated ? (
+              {isAuthenticated ? (
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
                     RA
@@ -222,10 +315,10 @@ const Home = () => {
         {/* Main Content */}
         <main className="p-4">
           {/* RA Controls */}
-          {user.isAuthenticated && (
+          {isAuthenticated && (
             <AddResourceModal 
               onAddResource={handleAddResource}
-              categories={mockCategories}
+              categories={categories}
             />
           )}
 
@@ -235,7 +328,7 @@ const Home = () => {
             setSearchTerm={setSearchTerm}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
-            categories={mockCategories}
+            categories={categories}
           />
 
           {/* Stats */}
@@ -274,7 +367,8 @@ const Home = () => {
                   key={resource.id}
                   resource={resource}
                   onEdit={handleEditResource}
-                  isRA={user.isAuthenticated}
+                  onDelete={handleDeleteResource}
+                  isRA={isAuthenticated}
                 />
               ))
             )}
@@ -292,11 +386,18 @@ const Home = () => {
         </footer>
       </div>
 
-      {/* Login Modal */}
+      {/* Modals */}
       <LoginModal
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
-        onLogin={handleLogin}
+      />
+
+      <EditResourceModal
+        resource={editingResource}
+        isOpen={!!editingResource}
+        onClose={() => setEditingResource(null)}
+        onUpdateResource={handleUpdateResource}
+        categories={categories}
       />
 
       <Toaster />
@@ -307,11 +408,13 @@ const Home = () => {
 function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </div>
   );
 }
