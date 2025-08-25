@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the HawkResource backend API thoroughly including authentication, resource management, categories, and data validation"
+user_problem_statement: "Test the HawkResource Progressive Web App comprehensively to ensure all functionality works correctly including frontend UI, authentication, resource management, search/filter, mobile responsiveness, and backend integration"
 
 backend:
   - task: "Authentication System"
