@@ -54,7 +54,7 @@ async def login(user_credentials: UserLogin, db: AsyncIOMotorDatabase = Depends(
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
-            "id": str(user.id),
+            "id": user.id,
             "username": user.username,
             "name": user.name,
             "role": user.role
