@@ -21,7 +21,7 @@ const AddResourceModal = ({ onAddResource, categories }) => {
   });
   const { toast } = useToast();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!formData.name || !formData.phone || !formData.category) {
@@ -33,25 +33,19 @@ const AddResourceModal = ({ onAddResource, categories }) => {
       return;
     }
 
-    onAddResource({
-      ...formData,
-      id: Date.now().toString()
-    });
-
-    toast({
-      title: "Success",
-      description: "Resource added successfully",
-    });
-
-    setFormData({
-      name: '',
-      description: '',
-      category: '',
-      phone: '',
-      location: '',
-      isEmergency: false
-    });
-    setOpen(false);
+    const result = await onAddResource(formData);
+    
+    if (result && result.success) {
+      setFormData({
+        name: '',
+        description: '',
+        category: '',
+        phone: '',
+        location: '',
+        isEmergency: false
+      });
+      setOpen(false);
+    }
   };
 
   const handleChange = (field, value) => {
