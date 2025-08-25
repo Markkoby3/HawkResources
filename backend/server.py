@@ -69,7 +69,7 @@ async def get_me(
     """Get current user information."""
     user = await get_current_user(credentials, db)
     return {
-        "id": str(user.id),
+        "id": user.id,
         "username": user.username,
         "name": user.name,
         "role": user.role
