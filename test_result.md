@@ -274,3 +274,5 @@ test_plan:
 agent_communication:
     - agent: "testing"
       message: "Comprehensive backend API testing completed successfully. Fixed critical Pydantic v2 compatibility issue that was preventing authentication. All 12 test cases now pass with 100% success rate. Backend is fully functional with proper authentication, CRUD operations, data validation, and database initialization."
+    - agent: "testing"
+      message: "Starting comprehensive frontend PWA testing. Will test all core features: initial load, authentication, search/filter, resource management, mobile responsiveness, and PWA features. Using mobile viewport 375x800px and RA credentials ra/admin123."
