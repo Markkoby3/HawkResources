@@ -216,15 +216,18 @@ frontend:
 
   - task: "RA Resource Management"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/components/AddResourceModal.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "testing"
           comment: "Ready for testing - add/edit/delete resources, form validation, authenticated features"
+        - working: false
+          agent: "testing"
+          comment: "❌ DEPENDENT ON AUTH - Cannot test RA resource management features because login button is not visible. Add New Resource button, edit buttons, and delete buttons are not accessible without authentication. This is blocked by the authentication system issue."
 
   - task: "Resource Card Functionality"
     implemented: true
