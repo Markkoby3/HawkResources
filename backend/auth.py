@@ -42,6 +42,11 @@ async def authenticate_user(db: AsyncIOMotorDatabase, username: str, password: s
     if not user_data:
         return False
     
+    # Convert ObjectId to string for the User model
+    if "_id" in user_data:
+        user_data["id"] = str(user_data["_id"])
+        del user_data["_id"]
+    
     user = User(**user_data)
     if not verify_password(password, user.password):
         return False
