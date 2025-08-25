@@ -231,15 +231,18 @@ frontend:
 
   - task: "Resource Card Functionality"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/ResourceCard.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "NA"
           agent: "testing"
           comment: "Ready for testing - 10 resources display, emergency highlighting, category badges, phone links, call buttons"
+        - working: true
+          agent: "testing"
+          comment: "✅ PASSED - All 10 campus resources displayed correctly with Call Now buttons, Campus Police emergency resource visible with Emergency badge, phone numbers displayed properly, emergency highlighting present with red styling, category badges working"
 
   - task: "Mobile Responsiveness"
     implemented: true
